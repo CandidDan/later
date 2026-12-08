@@ -17,6 +17,7 @@ touches: ["ios/**", "src/lib/app/**", "src/lib/revisit/**", "src/lib/resolution/
 labels: ["ios", "youtube"]
 notes:
   - "2026-12-08: Draft PR #71, head c8095ec, implements optional server-only YouTube time metadata plus the Saved time picker and source-backed chapter links. Next build, TypeScript, lint and locally runnable 804 tests passed; browser download, Docker tests and Swift unavailable locally. Draft hosted iOS run 47966741548 is running; Flow gates and reviews skipped while draft. Review simulator/test artifacts and fix failures, then run normal readiness gates. Production has no verified YouTube Data API key, so do not claim live duration or TestFlight; validate real 14:28 video and separate timestamp fixture on named device build after approved setup."
+  - "2026-12-08: Hosted iOS 47966741548 at c8095ec built and passed unit/share suites but failed the new Saved UI test. The failure hierarchy shows 15m selected and the original row in the timed result slot: both lazy-stack lists reused the capture identity. Fix ddbc9d8 gives timed suggestions distinct identities and tests that the timed button and original coexist. Local focused library and time tests: 30 passed. Next verify the new exact-head iOS run and its named 15m simulator capture before normal review handoff; draft remains open, no deployment or TestFlight."
 asks: []
 ---
 
