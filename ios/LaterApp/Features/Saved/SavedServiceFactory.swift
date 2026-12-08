@@ -142,6 +142,11 @@ enum SavedConnectivity {
             "items": items, "nextCursor": NSNull(),
           ])
         }
+        if args.contains("--saved-youtube-time") {
+          return Data(
+            #"{"items":[{"captureId":"00000000-0000-4000-8000-000000000002","title":"A fourteen-minute video","creator":"Creator","source":"YouTube","sourceUrl":"https://youtu.be/qEA2QjU7l2k","savedAt":"2026-11-11T12:00:00Z","kind":"video","listen":{"state":"open_original","reason":"not_an_article"},"youtube":{"id":"qEA2QjU7l2k","thumbnailUrl":"","time":{"durationSeconds":868,"chapters":[]}}}],"nextCursor":null}"#
+              .utf8)
+        }
         if !args.contains("--uitesting-library") {
           return Data(#"{"items":[],"nextCursor":null}"#.utf8)
         }

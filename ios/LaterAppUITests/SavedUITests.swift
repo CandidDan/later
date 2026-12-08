@@ -106,6 +106,26 @@ final class SavedUITests: XCTestCase {
   }
 
   @MainActor
+  func testYouTubeTimeBudgetChangesFitsWithoutRemovingOriginal() {
+    let app = launch(extra: ["--saved-youtube-time"])
+    let original = app.buttons["saved.item.00000000-0000-4000-8000-000000000002"]
+    XCTAssertTrue(original.waitForExistence(timeout: 10))
+    let picker = app.segmentedControls["saved.youtube.time"]
+    XCTAssertTrue(picker.waitForExistence(timeout: 5))
+    picker.buttons["5m"].tap()
+    XCTAssertTrue(app.staticTexts["saved.youtube.empty"].exists)
+    XCTAssertTrue(original.exists)
+    picker.buttons["15m"].tap()
+    let fit = app.buttons["saved.youtube.fit.00000000-0000-4000-8000-000000000002"]
+    XCTAssertTrue(fit.waitForExistence(timeout: 5))
+    XCTAssertTrue(fit.label.contains("Whole video"))
+    let screenshot = XCTAttachment(screenshot: app.screenshot())
+    screenshot.name = "Saved on iPhone simulator with 15 minute YouTube fit"
+    screenshot.lifetime = .keepAlways
+    add(screenshot)
+  }
+
+  @MainActor
   private func launch(extra: [String] = []) -> XCUIApplication {
     let app = XCUIApplication()
     app.launchArguments = ["--uitesting-auth", "--auth-signed-in", "--uitesting-library"] + extra

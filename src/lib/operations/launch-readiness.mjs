@@ -63,6 +63,15 @@ function httpsOrigin(value) {
  */
 export const ENVIRONMENT_CONTRACT = [
   {
+    name: "YOUTUBE_DATA_API_KEY",
+    required: false,
+    surface: "Vercel server environment",
+    sensitivity: "secret",
+    capabilities: ["verified YouTube time fit"],
+    absent: "original video opens; verified durations and chapter suggestions are unavailable",
+    validate: opaque(24),
+  },
+  {
     name: "SUPABASE_URL",
     surface: "Vercel server environment",
     sensitivity: "server-only",

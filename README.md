@@ -152,6 +152,7 @@ not structurally configured.
 | `TWILIO_AUTH_TOKEN` | Vercel server environment | Secret | WhatsApp capture and media retrieval | Webhook rejects; media retrieval is unavailable |
 | `TWILIO_WEBHOOK_URL` | Vercel server environment | Server-only | WhatsApp capture | Signature verification fails closed |
 | `TWILIO_CAPTURE_USER_ID` | Vercel server environment | Server-only identifier | WhatsApp capture | Webhook cannot assign an owner and fails closed |
+| `YOUTUBE_DATA_API_KEY` | Vercel server environment | Optional secret restricted to YouTube Data API v3 | Verified YouTube durations and creator-authored chapters | Original videos stay available; verified time-fit is disabled |
 | `ANTHROPIC_API_KEY` | Vercel server environment | Secret | Intent, source and segment processing | Model-backed jobs fail without publishing an analysis |
 | `ANTHROPIC_INTENT_MODEL` | Vercel server environment | Server-only | Intent processing | Intent jobs fail closed |
 | `ANTHROPIC_RESOLUTION_MODEL` | Vercel server environment | Server-only | Source processing | Source-resolution jobs fail closed |

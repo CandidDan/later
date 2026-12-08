@@ -23,6 +23,22 @@ private struct SavedContent: View {
   let model: SavedViewModel
   @Environment(\.scenePhase) private var scenePhase
   @State private var selected: LaterKit.LibraryItem?
+  @State private var videoBudget: Int?
+  @Environment(\.openURL) private var openURL
+
+  private struct VideoFit: Identifiable {
+    let item: LaterKit.LibraryItem
+    let fit: SavedYouTube.Fit
+    var id: UUID { item.id }
+  }
+
+  private var videos: [VideoFit] {
+    guard let videoBudget else { return [] }
+    return model.items.compactMap { item in
+      guard let fit = item.youtube?.fit(minutes: videoBudget) else { return nil }
+      return VideoFit(item: item, fit: fit)
+    }
+  }
   @Environment(AuthService.self) private var auth
   @State private var confirmingShares = false
   @State private var confirmedShareIDs: [UUID] = []
@@ -69,11 +85,48 @@ private struct SavedContent: View {
           Button("Load Saved") { Task { await model.reconnect() } }
             .accessibilityIdentifier("saved.retry")
         }
+        if let videoBudget {
+          Text("YouTube · \(videoBudget) min").font(.headline)
+          if videos.isEmpty {
+            Text("No timed videos fit. You can still open any save below.")
+              .accessibilityIdentifier("saved.youtube.empty")
+          }
+          ForEach(videos) { video in
+            let (item, fit) = (video.item, video.fit)
+            Button {
+              Task {
+                if await model.perform(.open, on: item) != nil {
+                  openURL(fit.url)
+                }
+              }
+            } label: {
+              VStack(alignment: .leading, spacing: 5) {
+                Text(fit.chapter?.title ?? item.displayTitle).font(.headline)
+                if let creator = item.creator { Text(creator).font(.subheadline) }
+                Text("\((fit.seconds + 59) / 60) min · \(fit.chapter == nil ? "Whole video" : "Creator chapter fits")")
+                  .font(.subheadline)
+              }
+              .frame(maxWidth: .infinity, alignment: .leading)
+              .padding()
+              .background(ColorToken.surface.color, in: RoundedRectangle(cornerRadius: 16))
+            }
+            .buttonStyle(.plain)
+            .accessibilityIdentifier("saved.youtube.fit.\(item.id)")
+          }
+          Text("All saves").font(.headline)
+        }
         ForEach(model.items) { item in
           Button {
             selected = item
           } label: {
             VStack(alignment: .leading, spacing: 8) {
+              if let thumbnail = item.youtube?.thumbnail {
+                AsyncImage(url: thumbnail) { image in image.resizable().scaledToFit() } placeholder: {
+                  Image(systemName: "play.rectangle").foregroundStyle(ColorToken.textPrimary.color)
+                }
+                .frame(width: 96, height: 54)
+                .accessibilityHidden(true)
+              }
               Text(item.displayTitle).font(.headline)
               Text("\(item.displaySource) · Saved \(item.displayDate)").font(.subheadline)
               Text(model.narration?.statusLabel(for: item) ?? item.statusLabel).font(.subheadline)
@@ -106,6 +159,21 @@ private struct SavedContent: View {
       .padding()
     }
     .foregroundStyle(ColorToken.textPrimary.color)
+    .safeAreaInset(edge: .bottom) {
+      if model.items.contains(where: { $0.youtube != nil }) {
+        Picker("Time for YouTube", selection: $videoBudget) {
+          Text("Any").tag(nil as Int?)
+          ForEach([5, 15, 30, 60], id: \.self) { minutes in
+            Text("\(minutes)m").tag(Optional(minutes))
+          }
+        }
+        .pickerStyle(.segmented)
+        .padding(.horizontal)
+        .padding(.vertical, 8)
+        .background(.regularMaterial)
+        .accessibilityIdentifier("saved.youtube.time")
+      }
+    }
     .refreshable {
       await model.refresh()
       Task { await model.narration?.process() }
@@ -200,7 +268,9 @@ private struct SavedDetailView: View {
           }
           Button("Open original", systemImage: "arrow.up.right.square") {
             Task {
-              if let destination = await model.perform(.open, on: item) { openURL(destination) }
+              if let destination = await model.perform(.open, on: item) {
+                openURL(item.youtube?.original ?? destination)
+              }
             }
           }
           .accessibilityIdentifier("saved.detail.open")
