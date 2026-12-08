@@ -13,7 +13,7 @@ issue: ""
 blocked_reason: ""
 blocked_by: []
 serves: ["G4"]
-touches: ["ios/**", "src/lib/app/**", "src/lib/revisit/**", "src/lib/resolution/**", "src/app/api/app/**"]
+touches: ["ios/**", "src/lib/app/**", "src/lib/revisit/**", "src/lib/resolution/**", "src/app/api/app/**", ".env.example", "src/lib/operations/launch-readiness.mjs"]
 labels: ["ios", "youtube"]
 notes: []
 asks: []
