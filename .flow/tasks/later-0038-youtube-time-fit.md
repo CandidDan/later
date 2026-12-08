@@ -15,7 +15,8 @@ blocked_by: []
 serves: ["G4"]
 touches: ["ios/**", "src/lib/app/**", "src/lib/revisit/**", "src/lib/resolution/**", "src/app/api/app/**", ".env.example", "src/lib/operations/launch-readiness.mjs", "README.md"]
 labels: ["ios", "youtube"]
-notes: []
+notes:
+  - "2026-12-08: Draft PR #71, head c8095ec, implements optional server-only YouTube time metadata plus the Saved time picker and source-backed chapter links. Next build, TypeScript, lint and locally runnable 804 tests passed; browser download, Docker tests and Swift unavailable locally. Draft hosted iOS run 47966741548 is running; Flow gates and reviews skipped while draft. Review simulator/test artifacts and fix failures, then run normal readiness gates. Production has no verified YouTube Data API key, so do not claim live duration or TestFlight; validate real 14:28 video and separate timestamp fixture on named device build after approved setup."
 asks: []
 ---
 
