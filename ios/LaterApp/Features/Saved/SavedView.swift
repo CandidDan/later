@@ -95,8 +95,9 @@ private struct SavedContent: View {
             Text(
               hasUnknownTiming
                 ? "Some video lengths are unknown. You can still open any save below."
-                : "No timed videos fit. You can still open any save below.")
-              .accessibilityIdentifier("saved.youtube.empty")
+                : "No timed videos fit. You can still open any save below."
+            )
+            .accessibilityIdentifier("saved.youtube.empty")
           }
           ForEach(videos) { video in
             let (item, fit) = (video.item, video.fit)
