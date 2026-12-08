@@ -128,6 +128,30 @@ final class SavedUITests: XCTestCase {
   }
 
   @MainActor
+  func testSavedChapterShowsSourceTopicDurationAndFitReason() {
+    let app = launch(extra: ["--saved-youtube-chapter"])
+    let picker = app.segmentedControls["saved.youtube.time"]
+    XCTAssertTrue(picker.waitForExistence(timeout: 5))
+    picker.buttons["5m"].tap()
+    let fit = app.buttons["saved.youtube.fit.00000000-0000-4000-8000-000000000002"]
+    XCTAssertTrue(fit.waitForExistence(timeout: 5))
+    XCTAssertTrue(fit.label.contains("Worked example"))
+    XCTAssertTrue(fit.label.contains("4 min"))
+    XCTAssertTrue(fit.label.contains("Creator chapter fits"))
+  }
+
+  @MainActor
+  func testReopeningSavedDoesNotDuplicateOriginalCapture() {
+    let app = launch(extra: ["--saved-youtube-time"])
+    let id = "saved.item.00000000-0000-4000-8000-000000000002"
+    XCTAssertTrue(app.buttons[id].waitForExistence(timeout: 10))
+    app.tabBars.buttons["Listen"].tap()
+    app.tabBars.buttons["Saved"].tap()
+    XCTAssertTrue(app.buttons[id].waitForExistence(timeout: 10))
+    XCTAssertEqual(app.buttons.matching(identifier: id).count, 1)
+  }
+
+  @MainActor
   private func launch(extra: [String] = []) -> XCUIApplication {
     let app = XCUIApplication()
     app.launchArguments = ["--uitesting-auth", "--auth-signed-in", "--uitesting-library"] + extra

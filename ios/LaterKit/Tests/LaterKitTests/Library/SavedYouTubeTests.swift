@@ -31,6 +31,18 @@ struct SavedYouTubeTests {
     #expect(result?.url.absoluteString == "https://www.youtube.com/watch?v=\(id)&t=400s")
   }
 
+  @Test func olderCachedYouTubeItemWithoutTimingKeepsTheOriginal() throws {
+    let page = try JSONDecoder().decode(
+      LibraryPage.self,
+      from: Data(
+        #"{"items":[{"captureId":"00000000-0000-4000-8000-000000000002","title":"Old save","sourceUrl":"https://youtu.be/qEA2QjU7l2k","kind":"video","savedAt":"2026-11-11T12:00:00Z","listen":{"state":"open_original"},"youtube":{"id":"qEA2QjU7l2k","thumbnailUrl":""}}]}"#
+          .utf8))
+    let item = try #require(page.items.first)
+    #expect(item.sourceUrl == "https://youtu.be/qEA2QjU7l2k")
+    #expect(item.youtube?.original?.absoluteString == "https://www.youtube.com/watch?v=\(id)")
+    #expect(item.youtube?.fit(minutes: 60) == nil)
+  }
+
   @Test func unknownTimeAndUnexpectedThumbnailAreNotTrusted() {
     let video = SavedYouTube(id: id, thumbnailUrl: "https://elsewhere.example/", time: nil)
     #expect(video.fit(minutes: 60) == nil)

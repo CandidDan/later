@@ -89,7 +89,13 @@ private struct SavedContent: View {
         if let videoBudget {
           Text("YouTube · \(videoBudget) min").font(.headline)
           if videos.isEmpty {
-            Text("No timed videos fit. You can still open any save below.")
+            let hasUnknownTiming = model.items.contains { item in
+              item.youtube != nil && item.youtube?.time == nil
+            }
+            Text(
+              hasUnknownTiming
+                ? "Some video lengths are unknown. You can still open any save below."
+                : "No timed videos fit. You can still open any save below.")
               .accessibilityIdentifier("saved.youtube.empty")
           }
           ForEach(videos) { video in
@@ -115,7 +121,8 @@ private struct SavedContent: View {
             }
             .buttonStyle(.plain)
             .accessibilityLabel(
-              [title, item.creator, detail].compactMap { $0 }.joined(separator: ", "))
+              [title, item.creator, detail].compactMap { $0 }.joined(separator: ", ")
+            )
             .accessibilityIdentifier(video.id)
           }
           Text("All saves").font(.headline)
@@ -126,7 +133,9 @@ private struct SavedContent: View {
           } label: {
             VStack(alignment: .leading, spacing: 8) {
               if let thumbnail = item.youtube?.thumbnail {
-                AsyncImage(url: thumbnail) { image in image.resizable().scaledToFit() } placeholder: {
+                AsyncImage(url: thumbnail) { image in
+                  image.resizable().scaledToFit()
+                } placeholder: {
                   Image(systemName: "play.rectangle").foregroundStyle(ColorToken.textPrimary.color)
                 }
                 .frame(width: 96, height: 54)
