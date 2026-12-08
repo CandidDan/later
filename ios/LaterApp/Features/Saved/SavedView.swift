@@ -29,7 +29,8 @@ private struct SavedContent: View {
   private struct VideoFit: Identifiable {
     let item: LaterKit.LibraryItem
     let fit: SavedYouTube.Fit
-    var id: UUID { item.id }
+    // The same capture also appears in All saves in this lazy stack.
+    var id: String { "saved.youtube.fit.\(item.id.uuidString)" }
   }
 
   private var videos: [VideoFit] {
@@ -93,6 +94,9 @@ private struct SavedContent: View {
           }
           ForEach(videos) { video in
             let (item, fit) = (video.item, video.fit)
+            let title = fit.chapter?.title ?? item.displayTitle
+            let fitType = fit.chapter == nil ? "Whole video" : "Creator chapter fits"
+            let detail = "\((fit.seconds + 59) / 60) min · \(fitType)"
             Button {
               Task {
                 if await model.perform(.open, on: item) != nil {
@@ -101,17 +105,18 @@ private struct SavedContent: View {
               }
             } label: {
               VStack(alignment: .leading, spacing: 5) {
-                Text(fit.chapter?.title ?? item.displayTitle).font(.headline)
+                Text(title).font(.headline)
                 if let creator = item.creator { Text(creator).font(.subheadline) }
-                Text("\((fit.seconds + 59) / 60) min · \(fit.chapter == nil ? "Whole video" : "Creator chapter fits")")
-                  .font(.subheadline)
+                Text(detail).font(.subheadline)
               }
               .frame(maxWidth: .infinity, alignment: .leading)
               .padding()
               .background(ColorToken.surface.color, in: RoundedRectangle(cornerRadius: 16))
             }
             .buttonStyle(.plain)
-            .accessibilityIdentifier("saved.youtube.fit.\(item.id)")
+            .accessibilityLabel(
+              [title, item.creator, detail].compactMap { $0 }.joined(separator: ", "))
+            .accessibilityIdentifier(video.id)
           }
           Text("All saves").font(.headline)
         }

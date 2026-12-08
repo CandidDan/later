@@ -119,6 +119,8 @@ final class SavedUITests: XCTestCase {
     let fit = app.buttons["saved.youtube.fit.00000000-0000-4000-8000-000000000002"]
     XCTAssertTrue(fit.waitForExistence(timeout: 5))
     XCTAssertTrue(fit.label.contains("Whole video"))
+    XCTAssertTrue(original.exists, "A timed suggestion must not replace the original Saved row")
+    XCTAssertFalse(app.staticTexts["saved.youtube.empty"].exists)
     let screenshot = XCTAttachment(screenshot: app.screenshot())
     screenshot.name = "Saved on iPhone simulator with 15 minute YouTube fit"
     screenshot.lifetime = .keepAlways
