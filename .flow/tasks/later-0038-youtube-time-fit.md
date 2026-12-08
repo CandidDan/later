@@ -1,12 +1,12 @@
 ---
 id: "later-0038"
 title: "Open a saved YouTube video or chapter that fits the selected time"
-status: "ready"
+status: "in_progress"
 priority: 1
 project: "later"
-owner: ""
+owner: "goose-later-v1"
 created: "2026-12-01"
-started: ""
+started: "2026-12-08T01:47:23Z"
 branch: ""
 pr: ""
 issue: ""
