@@ -37,6 +37,15 @@ describe("library mapping", () => {
     const item = await projectLibraryItem({ ...capture, raw_text: url }, [], fullExtraction(), [], publicHost);
     expect(item.kind).toBe(kind); expect(item.listen).toEqual({ state: "open_original", reason: "not_an_article" });
   });
+  it("keeps the captured YouTube original and artwork available without enrichment", async () => {
+    const original = "https://youtu.be/qEA2QjU7l2k";
+    const item = await projectLibraryItem({ ...capture, raw_text: original }, [run], undefined, [], publicHost);
+    expect(item).toMatchObject({
+      kind: "video", sourceUrl: original, listen: { state: "open_original", reason: "not_an_article" },
+      youtube: { id: "qEA2QjU7l2k", thumbnailUrl: "https://i.ytimg.com/vi/qEA2QjU7l2k/mqdefault.jpg" },
+    });
+    expect(item.youtube?.time).toBeUndefined();
+  });
   it("does not treat a lookalike host as a platform", async () => {
     expect((await projectLibraryItem({ ...capture, raw_text: "https://youtube.com.evil.example/story" }, [run], fullExtraction(), [], publicHost)).kind).toBe("article");
   });

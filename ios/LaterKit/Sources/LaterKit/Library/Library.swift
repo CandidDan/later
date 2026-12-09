@@ -59,6 +59,7 @@ public struct LibraryItem: Codable, Equatable, Identifiable, Sendable {
   public let savedAt: String
   public let kind: String
   public let listen: LibraryListen
+  public let youtube: SavedYouTube?
 
   public var savedDate: Date? {
     let formatter = ISO8601DateFormatter()
