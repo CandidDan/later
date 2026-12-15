@@ -1,7 +1,7 @@
 ---
 id: "later-0039"
 title: "Make the internal iPhone archive reproducible from source"
-status: "in_progress"
+status: "in_review"
 priority: 2
 project: "later"
 owner: "goose-later-packaging"
