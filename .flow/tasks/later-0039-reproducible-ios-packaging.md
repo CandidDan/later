@@ -17,6 +17,7 @@ touches: ["ios/project.yml", "ios/LaterApp/Assets.xcassets/Contents.json", "ios/
 labels: ["ios"]
 notes:
   - "Dan approved restoring the previously processed temporary icon and Siri description and verifying an unsigned archive. This is not approval to upload to TestFlight."
+  - "2026-12-15: Draft PR #73 head 97e1569. Exact clean Xcode 27.0 unsigned Release archive verified compiled AppIcon, 120px phone image and processed Play Later metadata. Local build, lint, browser, iOS script and LaterKit gates passed; local Docker unavailable for three JS suites. Next confirm hosted Flow 49666394293 and iOS 49666435203, then mark ready to trigger independent review. Do not sign, upload, merge around review or change #71."
 ---
 ## Context
 Apple processed internal 0.1.0 (2) with a temporary icon and a different Play Later description, but those fixes were only in the generated release tree. A clean source archive must carry both. The approved historical icon is 1024 by 1024; SHA-256 2f2c956bec2753b3878a2f95522b532a199f292dbae35eda3a6647fc6fb2e68c. The processed description is “Play audio from your saved articles.”
