@@ -38,6 +38,7 @@ function sandbox({ failOn = "", coverage = { targets: [{ name: "Later.app", exec
   writeFileSync(join(root, "simctl.json"), JSON.stringify(SIMCTL));
   writeFileSync(join(root, "coverage.json"), JSON.stringify(coverage));
   stub(bin, "xcodebuild", `[[ -n "$STUB_FAIL_ON" && " $* " == *" $STUB_FAIL_ON "* ]] && exit 65\nexit 0`);
+  stub(bin, "python3", '[[ "$STUB_FAIL_ON" == verify-release ]] && exit 1; exit 0');
   stub(bin, "xcodegen", `[[ "$STUB_FAIL_ON" == generate ]] && exit 1\nexit 0`);
   stub(
     bin,
@@ -109,6 +110,8 @@ test("generates, builds without signing, tests on the picked simulator, then che
     "xcodebuild test-without-building",
     "xcrun xcresulttool",
     "xcrun xccov",
+    "xcodebuild archive",
+    "python3 -",
   ]);
   for (const call of calls().filter((c) => /^xcodebuild (build|test)/.test(c))) {
     assert.match(call, /CODE_SIGNING_ALLOWED=NO/);
@@ -181,4 +184,25 @@ test("exports failure attachments without hiding the test exit code", () => {
   assert.equal(result.status, 65);
   assert.ok(calls().some((c) => c.startsWith("xcrun xcresulttool export attachments")));
   assert.ok(!calls().some((c) => c.startsWith("xcrun xccov")));
+});
+
+test("archives for a generic iPhone without signing, verifies the exact fresh archive, and never exports", () => {
+  const { env, calls } = sandbox();
+  const result = run(env);
+  assert.equal(result.status, 0, result.stderr);
+  const archive = calls().find((call) => call.startsWith("xcodebuild archive"));
+  assert.match(archive, /-configuration Release -destination generic\/platform=iOS/);
+  assert.match(archive, /CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO/);
+  assert.match(archive, /SUPABASE_URL=https:\/\/example\.invalid/);
+  const path = archive.match(/-archivePath (\S+)/)[1];
+  assert.equal(calls().at(-1), `python3 - ${path}`);
+  assert.ok(!calls().some((call) => /-exportArchive|upload|allowProvisioningUpdates/.test(call)));
+});
+
+test("archive and archive verification failures fail the macOS check", () => {
+  for (const failOn of ["archive", "verify-release"]) {
+    const { env, calls } = sandbox({ failOn });
+    assert.notEqual(run(env).status, 0, failOn);
+    assert.equal(calls().some((call) => call.startsWith("python3 -")), failOn === "verify-release");
+  }
 });

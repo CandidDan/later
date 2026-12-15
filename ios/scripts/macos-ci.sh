@@ -60,6 +60,19 @@ install_xcodegen() {
   "$XCODEGEN" --version
 }
 
+archive_release_packaging() {
+  local out="$1" archive
+  archive="$out/Later.xcarchive"
+  # This fixture satisfies the normal public-config validator but cannot reach any real service.
+  # Use a fresh directory so a previous app cannot satisfy today's verification.
+  xcodebuild archive -project "$IOS_DIR/Later.xcodeproj" -scheme Later -configuration Release \
+    -destination "generic/platform=iOS" -archivePath "$archive" -derivedDataPath "$out/DerivedData" \
+    CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO \
+    SUPABASE_URL=https://example.invalid LATER_API_BASE_URL=https://example.invalid \
+    SUPABASE_ANON_KEY=sb_publishable_test_fixture
+  bash "$SCRIPTS_DIR/verify-release-packaging.sh" "$archive"
+}
+
 main() {
   if [[ -n "${IOS_CI_CHANGED_FILES:-}" ]] && ! ios_ci_relevant <"$IOS_CI_CHANGED_FILES"; then
     echo "ios-ci: skipped — this change touches nothing under ios/ or .github/workflows/ios-ci.yml"
@@ -103,6 +116,7 @@ main() {
   xcrun xccov view --report --json "$result" >"$out/coverage.json"
   node "$SCRIPTS_DIR/check-coverage.mjs" xccov Later "$out/coverage.json"
   node "$SCRIPTS_DIR/check-coverage.mjs" xccov LaterShare "$out/coverage.json"
+  archive_release_packaging "$(mktemp -d "$out/release-packaging.XXXXXX")"
 }
 
 if [[ "${BASH_SOURCE[0]}" == "$0" ]]; then
