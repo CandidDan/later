@@ -1,3 +1,4 @@
+import { fetchYouTubeTimes } from "../resolution/youtube-time";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { safeDestination, type ResolveHost, type Row } from "../revisit/card";
 import { encodeCursor, validId, type LibraryCursor } from "./cursor";
@@ -41,6 +42,12 @@ export function createAppStore(client: SupabaseClient, userId: string, resolve?:
       const items: LibraryItem[] = [];
       // Bound concurrent database and DNS work even for a full fifty-item page.
       for (let offset = 0; offset < data.length; offset += 5) items.push(...await Promise.all(data.slice(offset, offset + 5).map(row => libraryItem(row.capture_id))));
+      const times = await fetchYouTubeTimes(items.flatMap(item => item.youtube && item.sourceUrl ? [item.sourceUrl] : []));
+      for (const item of items) {
+        if (!item.youtube) continue;
+        const time = times.get(item.youtube.id);
+        if (time) item.youtube.time = time;
+      }
       const last = data.at(-1);
       return { items, nextCursor: last?.has_more ? encodeCursor({ capturedAt: last.captured_at, captureId: last.capture_id }) : null };
     },

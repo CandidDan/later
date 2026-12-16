@@ -1,3 +1,4 @@
+import { youtubeVideoID, type YouTubeTime } from "../resolution/youtube-time";
 import { projectCard, text, type CaptureCard, type ResolveHost, type Row } from "../revisit/card";
 import type { ArticleExtractionReason } from "../resolution/article/extract";
 
@@ -16,6 +17,7 @@ export interface LibraryItem {
   savedAt: string;
   kind: LibraryKind;
   listen: ListenState;
+  youtube?: { id: string; thumbnailUrl: string; time?: YouTubeTime };
 }
 const reasons: readonly string[] = ["not_an_article", "paywalled", "truncated", "too_short", "not_html", "extraction_failed", "fetch_failed"];
 export function extractionReason(extraction?: Row): OpenOriginalReason {
@@ -49,7 +51,8 @@ export async function projectLibraryItem(
   capture: Row, runs: readonly Row[], extraction: Row | undefined, jobs: readonly Row[], resolve?: ResolveHost,
 ): Promise<LibraryItem> {
   const card = await projectCard(capture, runs, [], resolve);
-  const kind = kindOf(card, extraction);
+  const kind = card.originalDestination && youtubeVideoID(card.originalDestination)
+    ? "video" : kindOf(card, extraction);
   const metadata = fullTextMetadata(extraction);
   let listen: ListenState;
   if (["video", "audio", "post"].includes(kind)) listen = { state: "open_original", reason: "not_an_article" };
@@ -59,9 +62,14 @@ export async function projectLibraryItem(
   // Only queued or active work is evidence that preparation is still underway.
   else if (!extraction && jobs.some(job => ["pending", "processing"].includes(text(job.status)))) listen = { state: "preparing" };
   else listen = { state: "open_original", reason: extractionReason(extraction) };
+  // The captured YouTube identity wins over an inferred resolution (even if it is public).
+  const sourceUrl = card.originalDestination && youtubeVideoID(card.originalDestination)
+    ? card.originalDestination : card.sourceDestination ?? card.originalDestination;
+  const youtubeID = kind === "video" && sourceUrl ? youtubeVideoID(sourceUrl) : undefined;
   return {
     captureId: card.captureId, title: card.title ?? null, creator: card.creator ?? null,
-    source: card.source || null, sourceUrl: card.sourceDestination ?? card.originalDestination ?? null,
+    source: card.source || null, sourceUrl: sourceUrl ?? null,
+    ...(youtubeID ? { youtube: { id: youtubeID, thumbnailUrl: `https://i.ytimg.com/vi/${youtubeID}/mqdefault.jpg` } } : {}),
     savedAt: card.savedAt, kind, listen,
   };
 }
