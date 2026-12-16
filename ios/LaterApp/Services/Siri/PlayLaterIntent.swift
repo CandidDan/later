@@ -23,7 +23,7 @@ enum SiriListenSlot: Int, AppEnum {
 
 struct PlayLaterIntent: AudioPlaybackIntent {
   static var title: LocalizedStringResource { "Play Later" }
-  static var description: IntentDescription { "Listen to audio already prepared on this iPhone." }
+  static var description: IntentDescription { "Play audio from your saved articles." }
   static var openAppWhenRun: Bool { false }
   static var authenticationPolicy: IntentAuthenticationPolicy { .alwaysAllowed }
 
